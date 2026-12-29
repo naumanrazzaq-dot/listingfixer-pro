@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ListingFixer Pro — SEO & Conversion Audit</title>
+  <style>
+    :root {
+      --bg: #080d17;
+      --panel: #0f1726;
+      --panel-2: #131d31;
+      --border: #1e2d4a;
+      --text: #e6edf7;
+      --muted: #8ea0bd;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 26px; letter-spacing: -0.3px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #04121f;
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    textarea { min-height: 125px; resize: vertical; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #04121f;
+      border-color: var(--accent);
+    }
+    .btn:hover { opacity: 0.92; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .val { font-size: 20px; font-weight: 700; color: var(--good); }
+    .kpi .val.warn { color: var(--warn); }
+    .kpi .val.bad { color: var(--bad); }
+    .kpi .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .output-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      min-height: 170px;
+      margin-bottom: 12px;
+    }
+    .flags-line {
+      font-size: 12px;
+      color: var(--warn);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .history-card { margin-top: 18px; }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: #04121f;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1>ListingFixer Pro</h1>
+        <p>SEO/Conversion Audit • Anti-Slop AI Prompt Pack • Bulk Queue • Local History</p>
+      </div>
+      <div class="tabs">
+        <button id="tabSingle" class="tab-btn active" onclick="switchTab('single')">Single Audit</button>
+        <button id="tabBulk" class="tab-btn" onclick="switchTab('bulk')">Bulk CSV/Lines</button>
+      </div>
+    </div>
+
+    <!-- SINGLE AUDIT VIEW -->
+    <div id="singleView" class="grid">
+      <div class="card">
+        <div class="row-2">
+          <div>
+            <label>Product Name</label>
+            <input id="prodName" placeholder="e.g. Ceramic Pour-Over Kettle" />
+          </div>
+          <div>
+            <label>Store / Niche</label>
+            <select id="niche">
+              <option>Home & Kitchen</option>
+              <option>Fitness & Wellness</option>
+              <option>Beauty & Skincare</option>
+              <option>Electronics & Desk</option>
+              <option>Apparel & Accessories</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Primary SEO Keyword</label>
+            <input id="keyword" placeholder="e.g. gooseneck kettle for coffee" />
+          </div>
+          <div>
+            <label>Tone</label>
+            <select id="tone">
+              <option>Crisp US Direct</option>
+              <option>Warm Lifestyle</option>
+              <option>Technical Spec-Led</option>
+              <option>Luxury Minimal</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Raw Description / Specs</label>
+        <textarea id="rawDesc" placeholder="Paste messy copy, dimensions, materials, care instructions..."></textarea>
+
+        <div class="actions">
+          <button class="btn primary" onclick="runSingleAudit()">Run Audit + Prompt</button>
+          <button class="btn" onclick="copyText('promptOut', 'Prompt copied!')">Copy Claude/Gemini Prompt</button>
+          <button class="btn" onclick="copyText('draftOut', 'Draft copied!')">Copy Draft</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kpis">
+          <div class="kpi">
+            <div id="scoreVal" class="val">--</div>
+            <div class="lbl">Audit Score</div>
+          </div>
+          <div class="kpi">
+            <div id="metaVal" class="val">--</div>
+            <div class="lbl">Meta Chars</div>
+          </div>
+          <div class="kpi">
+            <div id="flagVal" class="val">--</div>
+            <div class="lbl">Risk Flags</div>
+          </div>
+        </div>
+
+        <label>Human-Gated Draft (Spot-check before sending)</label>
+        <div id="draftOut" class="output-box">Run an audit to generate a structured draft and QA checks.</div>
+
+        <div id="flagsOut" class="flags-line"></div>
+
+        <label>Stealth Rewrite Prompt (Paste into Claude/Gemini)</label>
+        <div id="promptOut" class="output-box" style="min-height: 120px;"></div>
+      </div>
+    </div>
+
+    <!-- BULK VIEW -->
+    <div id="bulkView" class="card hidden">
+      <label>Bulk Input (One item per line: Title | Keyword | Niche | Raw notes — Niche optional)</label>
+      <textarea id="bulkInput" style="min-height: 160px;" placeholder="Travel Mug | insulated coffee mug | Home & Kitchen | 16oz, stainless steel, leakproof lid&#10;Yoga Mat | non slip yoga mat | 6mm TPE, carry strap, lightweight"></textarea>
+
+      <div class="actions" style="margin-bottom: 14px;">
+        <button class="btn primary" onclick="runBulkAudit()">Audit All Lines</button>
+        <button class="btn" onclick="exportJSON()">Export JSON</button>
+        <button class="btn" onclick="clearHistory()">Clear Saved History</button>
+      </div>
+
+      <div id="bulkOut" class="output-box" style="min-height: 150px;">Bulk results will appear here.</div>
+    </div>
+
+    <!-- LOCALSTORAGE HISTORY -->
+    <div class="card history-card">
+      <div class="history-head">
+        <strong>Saved Audits (Browser LocalStorage)</strong>
+        <span id="historyCount" style="color: var(--muted); font-size: 13px;">0 items</span>
+      </div>
+      <div id="historyList">No audits saved yet.</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "listingfixer_audits_v1";
+    const BUZZWORDS = [
+      "game-changer", "game changer", "elevate", "seamless", "seamlessly",
+      "revolutionary", "unleash", "next-level", "next level", "delve",
+      "crafted to perfection", "must-have", "ultimate"
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2000);
+    }
+
+    function switchTab(tab) {
+      const isSingle = tab === "single";
+      document.getElementById("singleView").classList.toggle("hidden", !isSingle);
+      document.getElementById("bulkView").classList.toggle("hidden", isSingle);
+      document.getElementById("tabSingle").classList.toggle("active", isSingle);
+      document.getElementById("tabBulk").classList.toggle("active", !isSingle);
+    }
+
+    function analyzeListing(title, keyword, niche, tone, raw) {
+      const flags = [];
+      let score = 100;
+
+      const lowerRaw = raw.toLowerCase();
+      const lowerKw = keyword.toLowerCase().trim();
+
+      if (!lowerKw || !lowerRaw.includes(lowerKw)) {
+        flags.push("Keyword missing from raw copy");
+        score -= 10;
+      }
+
+      const foundBuzz = BUZZWORDS.filter(w => lowerRaw.includes(w));
+      if (foundBuzz.length > 0) {
+        flags.push("AI buzzwords detected: " + foundBuzz.join(", "));
+        score -= foundBuzz.length * 5;
+      }
+
+      if (!/\d/.test(raw)) {
+        flags.push("No concrete numbers/dimensions found");
+        score -= 10;
+      }
+
+      if (raw.trim().length < 40) {
+        flags.push("Raw copy too thin (<40 chars)");
+        score -= 10;
+      }
+
+      score = Math.max(20, score);
+
+      const cleanParts = raw
+        .split(/[.•\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const bullets = cleanParts.slice(0, 4).map(line => "- " + line).join("\n") || "- Add 3-4 factual product specs";
+
+      let meta = `${title} — ${keyword}. ${cleanParts.join(". ")}`.trim();
+      if (meta.length > 155) meta = meta.slice(0, 152).trim() + "...";
+
+      const draft = [
+        `TITLE: ${title} — ${keyword}`,
+        `NICHE / TONE: ${niche} | ${tone}`,
+        ``,
+        `HOOK: Practical ${niche.toLowerCase()} option built for everyday use without filler.`,
+        ``,
+        `BULLETS:`,
+        bullets,
+        ``,
+        `META (${meta.length}/155): ${meta}`,
+        ``,
+        `VERIFY BEFORE SENDING: Confirm dimensions, materials, warranty, and shipping claims.`
+      ].join("\n");
+
+      const prompt = [
+        `Rewrite this ${niche} product listing in a ${tone} voice.`,
+        `Product: ${title} | Target keyword: ${keyword}`,
+        `Rules: Keep factual claims strictly tied to the input; never invent certifications or specs; avoid hype/buzzwords; output Title, 2-line Hook, 4 benefit bullets, and <=155-char Meta Description.`,
+        `Input:`,
+        raw
+      ].join("\n");
+
+      return {
+        title,
+        keyword,
+        niche,
+        tone,
+        score,
+        metaLen: meta.length,
+        flags,
+        draft,
+        prompt,
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function saveAudit(item) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      list.unshift(item);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      document.getElementById("historyCount").textContent = `${list.length} items`;
+      const container = document.getElementById("historyList");
+      if (list.length === 0) {
+        container.textContent = "No audits saved yet.";
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="history-item">
+          <div><strong>${escapeHtml(item.title)}</strong> (${item.score}/100) • <span style="color:#8ea0bd">${escapeHtml(item.niche)}</span></div>
+          <div style="color:#8ea0bd">${item.flags.length} flags</div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function runSingleAudit() {
+      const title = document.getElementById("prodName").value.trim();
+      const niche = document.getElementById("niche").value;
+      const keyword = document.getElementById("keyword").value.trim();
+      const tone = document.getElementById("tone").value;
+      const raw = document.getElementById("rawDesc").value.trim();
+
+      if (!title || !raw) {
+        showToast("Enter Product Name & Raw Description");
+        return;
+      }
+
+      const res = analyzeListing(title, keyword || title.toLowerCase(), niche, tone, raw);
+
+      const scoreEl = document.getElementById("scoreVal");
+      scoreEl.textContent = `${res.score}/100`;
+      scoreEl.className = "val " + (res.score >= 80 ? "" : res.score >= 60 ? "warn" : "bad");
+
+      document.getElementById("metaVal").textContent = `${res.metaLen}/155`;
+      document.getElementById("flagVal").textContent = res.flags.length;
+      document.getElementById("draftOut").textContent = res.draft;
+      document.getElementById("promptOut").textContent = res.prompt;
+      document.getElementById("flagsOut").textContent =
+        res.flags.length ? "Flags: " + res.flags.join(" • ") : "No major risk flags detected.";
+
+      saveAudit(res);
+      showToast("Audit completed & saved!");
+    }
+
+    function runBulkAudit() {
+      const defaultNiche = document.getElementById("niche").value || "Home & Kitchen";
+      const tone = document.getElementById("tone").value || "Crisp US Direct";
+      const lines = document.getElementById("bulkInput").value
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const results = [];
+
+      for (const line of lines) {
+        const parts = line.split("|").map(p => p.trim());
+        if (parts.length < 3) continue;
+
+        const title = parts[0];
+        const keyword = parts[1];
+        let niche = defaultNiche;
+        let raw = "";
+
+        if (parts.length >= 4) {
+          niche = parts[2] || defaultNiche;
+          raw = parts.slice(3).join(" | ").trim();
+        } else {
+          raw = parts[2];
+        }
+
+        if (!title || !keyword || !raw) continue;
+        const res = analyzeListing(title, keyword, niche, tone, raw);
+        results.push(res);
+        saveAudit(res);
+      }
+
+      const out = document.getElementById("bulkOut");
+      if (results.length === 0) {
+        out.textContent = "No valid lines found. Use: Title | Keyword | Niche | Raw notes (or Title | Keyword | Raw notes).";
+        return;
+      }
+
+      out.textContent = results.map((r, i) =>
+        `${i + 1}. ${r.title} (${r.niche}) — Score ${r.score}/100 | Flags: ${r.flags.length}\n   Meta: ${r.metaLen} chars${r.flags.length ? " | " + r.flags.join(", ") : ""}`
+      ).join("\n\n");
+
+      showToast(`${results.length} items audited!`);
+    }
+
+    function copyText(elId, msg) {
+      const txt = document.getElementById(elId).textContent;
+      if (!txt.trim()) return;
+      navigator.clipboard.writeText(txt);
+      showToast(msg);
+    }
+
+    function exportJSON() {
+      const data = localStorage.getItem(STORAGE_KEY) || "[]";
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "listingfixer-audits.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON exported!");
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      showToast("History cleared");
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
